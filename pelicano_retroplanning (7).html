@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pelicano – Retroplanning 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#fff; --surface:#f5f5f7; --surface2:#e8e8ec;
+  --border:rgba(0,0,0,0.08); --text:#1a1a2e; --muted:rgba(26,26,46,0.42);
+  --red:#E4002B;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'IBM Plex Sans',sans-serif;min-height:100vh;}
+
+/* HEADER */
+header{padding:16px 40px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;position:sticky;top:0;z-index:100;box-shadow:0 1px 8px rgba(0,0,0,0.06);}
+.logo-area{display:flex;align-items:center;gap:16px;}
+.logo-area img{height:34px;}
+.logo-divider{width:1px;height:26px;background:var(--border);}
+.logo-sub{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;line-height:1.7;}
+.hdr-btns{display:flex;gap:8px;flex-wrap:wrap;}
+.btn{display:inline-flex;align-items:center;gap:5px;padding:7px 13px;border-radius:7px;font-size:12px;font-weight:600;font-family:'IBM Plex Sans',sans-serif;cursor:pointer;border:none;transition:all .15s;white-space:nowrap;}
+.btn-ghost{background:var(--surface);color:var(--text);border:1.5px solid var(--border);}
+.btn-ghost:hover{background:var(--surface2);}
+.btn-red{background:var(--red);color:#fff;}
+.btn-red:hover{background:#b8001f;}
+.btn-danger{background:#fff0f0;color:#c0392b;border:1.5px solid #fbc4c4;}
+.btn-danger:hover{background:#fde8e8;}
+
+/* TABS */
+.tabs-bar{display:flex;gap:6px;padding:10px 40px;border-bottom:1px solid var(--border);background:var(--surface);overflow-x:auto;scrollbar-width:none;align-items:center;}
+.tabs-bar::-webkit-scrollbar{display:none;}
+.tab{flex-shrink:0;padding:6px 13px;border-radius:7px;border:1.5px solid var(--border);background:#fff;color:var(--muted);font-family:'IBM Plex Sans',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:6px;white-space:nowrap;}
+.tab:hover{color:var(--text);border-color:rgba(0,0,0,0.18);}
+.tab.active{background:var(--text);color:#fff;border-color:var(--text);}
+.tab.ov.active{background:var(--red);border-color:var(--red);}
+.tab-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.tab-pct{font-family:'IBM Plex Mono',monospace;font-size:9px;background:rgba(255,255,255,0.18);border-radius:4px;padding:1px 5px;}
+.tab:not(.active) .tab-pct{background:var(--surface2);color:var(--muted);}
+.tab-del{opacity:0;font-size:11px;margin-left:2px;color:rgba(255,255,255,0.7);transition:opacity .15s;line-height:1;}
+.tab.active:hover .tab-del{opacity:1;}
+
+/* LEGEND / TYPE BAR */
+.legend-bar{display:flex;gap:0;padding:0 40px;align-items:stretch;flex-wrap:nowrap;border-bottom:1px solid var(--border);background:#fff;font-size:11px;overflow-x:auto;scrollbar-width:none;}
+.legend-bar::-webkit-scrollbar{display:none;}
+.type-chip{display:flex;align-items:center;gap:6px;padding:8px 14px;border-right:1px solid var(--border);color:var(--muted);cursor:grab;user-select:none;white-space:nowrap;transition:background .12s;position:relative;}
+.type-chip:first-child{padding-left:0;}
+.type-chip:hover{background:var(--surface);}
+.type-chip.dragging-type{opacity:0.4;}
+.type-chip.drag-over-type{background:var(--surface2);}
+.type-pill{width:18px;height:6px;border-radius:3px;flex-shrink:0;}
+.type-del-btn{width:14px;height:14px;border-radius:50%;background:transparent;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--muted);opacity:0;transition:opacity .15s;}
+.type-chip:hover .type-del-btn{opacity:1;}
+.type-del-btn:hover{background:#fde8e8;color:#c0392b;}
+.legend-actions{display:flex;align-items:center;padding:6px 12px;margin-left:auto;flex-shrink:0;gap:6px;}
+
+/* STATS */
+.stats-row{display:flex;border-bottom:1px solid var(--border);}
+.stat-box{flex:1;padding:12px 24px;border-right:1px solid var(--border);}
+.stat-box:last-child{border-right:none;}
+.stat-val{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;line-height:1;}
+.stat-lbl{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-top:3px;}
+
+/* GANTT */
+.gantt-wrapper{padding:20px 40px 60px;overflow-x:auto;}
+.gantt-container{min-width:860px;position:relative;}
+.date-axis{display:flex;margin-bottom:6px;}
+.date-col{flex:1;font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--muted);border-left:1px dashed var(--border);padding:2px 0 2px 4px;}
+.date-col.today-col{color:var(--red);font-weight:600;}
+.section-header{display:flex;align-items:center;gap:8px;margin:14px 0 5px;}
+.section-lbl{font-family:'IBM Plex Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:2px;font-weight:600;white-space:nowrap;}
+.section-line{flex:1;height:1px;background:var(--border);}
+.gantt-row{display:flex;align-items:center;margin-bottom:4px;}
+.row-left{flex-shrink:0;display:flex;align-items:center;gap:6px;padding-right:12px;}
+.done-check{width:15px;height:15px;border-radius:4px;border:1.5px solid var(--border);background:#fff;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:9px;transition:all .15s;}
+.done-check:hover{border-color:#1a9070;}
+.done-check.checked{background:#1a9070;border-color:#1a9070;color:#fff;}
+.row-del{width:16px;height:16px;border-radius:4px;border:none;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted);opacity:0;transition:opacity .15s;flex-shrink:0;padding:0;}
+.gantt-row:hover .row-del{opacity:1;}
+.row-del:hover{background:#fde8e8;color:#c0392b;}
+.row-text-wrap{min-width:0;}
+.row-type-lbl{font-family:'IBM Plex Mono',monospace;font-size:8px;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:1px;}
+.row-desc{font-size:11px;color:var(--text);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.gantt-row.is-done .row-desc{text-decoration:line-through;opacity:.4;}
+.gantt-row.is-done .g-bar{opacity:.28!important;}
+.row-track{flex:1;height:28px;background:var(--surface);border-radius:4px;position:relative;overflow:visible;}
+.grid-lines{position:absolute;inset:0;display:flex;pointer-events:none;overflow:hidden;border-radius:4px;}
+.grid-line{flex:1;border-left:1px dashed rgba(0,0,0,0.05);}
+.today-line{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--red);opacity:.3;z-index:20;pointer-events:none;border-radius:2px;}
+.today-line::before{content:'today';position:absolute;bottom:calc(100% + 2px);left:50%;transform:translateX(-50%);font-family:'IBM Plex Mono',monospace;font-size:7px;letter-spacing:1px;color:var(--red);opacity:.7;white-space:nowrap;}
+.g-bar{position:absolute;height:calc(100% - 4px);top:2px;border-radius:5px;cursor:grab;user-select:none;display:flex;align-items:center;padding:0 7px;overflow:hidden;z-index:5;transition:box-shadow .12s,filter .12s;}
+.g-bar:hover{filter:brightness(1.1);box-shadow:0 2px 10px rgba(0,0,0,0.14);z-index:15;}
+.g-bar.dragging{cursor:grabbing;box-shadow:0 5px 18px rgba(0,0,0,0.22);z-index:50;}
+.g-bar span{font-size:9px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,0.25);pointer-events:none;}
+.g-diamond{position:absolute;width:12px;height:12px;background:#b8860b;transform:translateY(-50%) rotate(45deg);top:50%;cursor:pointer;z-index:10;box-shadow:0 1px 5px rgba(0,0,0,0.18);transition:transform .15s;}
+.g-diamond:hover{transform:translateY(-50%) rotate(45deg) scale(1.4);}
+
+/* OVERVIEW */
+.ov-row{display:flex;align-items:center;margin-bottom:7px;cursor:pointer;}
+.ov-row:hover .ov-name{text-decoration:underline;}
+.ov-label{flex-shrink:0;padding-right:12px;}
+.ov-name{font-size:12px;font-weight:600;}
+.ov-sub{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--muted);}
+.ov-track{flex:1;height:22px;background:var(--surface);border-radius:4px;position:relative;}
+.ov-bar{position:absolute;height:100%;border-radius:4px;display:flex;align-items:center;padding:0 7px;overflow:hidden;}
+.ov-bar span{font-size:9px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px rgba(0,0,0,0.25);}
+.ov-diamond{position:absolute;width:9px;height:9px;background:#b8860b;transform:translate(-50%,-50%) rotate(45deg);top:50%;z-index:5;}
+
+/* TOOLTIP */
+.tooltip{position:fixed;background:#fff;border:1px solid var(--border);border-radius:9px;padding:11px 15px;pointer-events:none;z-index:999;min-width:200px;display:none;box-shadow:0 6px 24px rgba(0,0,0,0.1);}
+.tooltip.visible{display:block;}
+.tt-type{font-family:'IBM Plex Mono',monospace;font-size:8px;text-transform:uppercase;letter-spacing:2px;margin-bottom:3px;}
+.tt-title{font-size:12px;font-weight:600;margin-bottom:7px;}
+.tt-row{font-size:11px;color:var(--muted);margin-bottom:2px;display:flex;justify-content:space-between;gap:14px;}
+.tt-row strong{color:var(--text);font-weight:600;}
+.tt-hint{font-size:9px;color:var(--muted);margin-top:7px;padding-top:7px;border-top:1px solid var(--border);font-style:italic;}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(26,26,46,0.4);backdrop-filter:blur(3px);z-index:200;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:#fff;border-radius:14px;padding:28px 30px;width:460px;max-width:calc(100vw - 32px);box-shadow:0 20px 60px rgba(0,0,0,0.18);animation:mIn .2s ease;}
+@keyframes mIn{from{transform:translateY(14px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-title{font-family:'Syne',sans-serif;font-size:17px;font-weight:800;margin-bottom:4px;}
+.modal-sub{font-size:12px;color:var(--muted);margin-bottom:18px;}
+.fg{margin-bottom:13px;}
+.fl{font-family:'IBM Plex Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);display:block;margin-bottom:5px;}
+.fi,.fs{width:100%;padding:8px 11px;border-radius:7px;border:1.5px solid var(--border);font-family:'IBM Plex Sans',sans-serif;font-size:13px;color:var(--text);background:#fff;outline:none;appearance:none;transition:border-color .15s;}
+.fi:focus,.fs:focus{border-color:#3b6fe0;box-shadow:0 0 0 3px rgba(59,111,224,.1);}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.color-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;}
+.color-swatch{width:26px;height:26px;border-radius:6px;cursor:pointer;border:3px solid transparent;transition:border-color .15s;}
+.color-swatch.selected{border-color:var(--text);}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;}
+.btn-cancel{background:var(--surface);color:var(--text);border:1.5px solid var(--border);}
+.btn-confirm{background:var(--red);color:#fff;}
+.btn-confirm:hover{background:#b8001f;}
+
+/* MANAGE PANEL */
+.manage-overlay{display:none;position:fixed;inset:0;background:rgba(26,26,46,0.35);backdrop-filter:blur(2px);z-index:150;align-items:flex-end;justify-content:flex-end;}
+.manage-overlay.open{display:flex;}
+.manage-panel{background:#fff;width:340px;height:100vh;overflow-y:auto;border-left:1px solid var(--border);box-shadow:-8px 0 32px rgba(0,0,0,0.1);animation:slideIn .2s ease;display:flex;flex-direction:column;}
+@keyframes slideIn{from{transform:translateX(40px);opacity:0}to{transform:translateX(0);opacity:1}}
+.mp-header{padding:20px 22px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.mp-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;}
+.mp-close{background:var(--surface);border:none;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:background .15s;}
+.mp-close:hover{background:var(--surface2);}
+.mp-section{padding:16px 22px;border-bottom:1px solid var(--border);}
+.mp-section-title{font-family:'IBM Plex Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:2px;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;}
+.mp-item{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:7px;border:1.5px solid var(--border);background:#fff;margin-bottom:6px;cursor:grab;}
+.mp-item:hover{background:var(--surface);}
+.mp-item.dragging-mp{opacity:.35;}
+.mp-item.drag-over-mp{background:var(--surface2);border-style:dashed;}
+.mp-item-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.mp-item-pill{width:16px;height:6px;border-radius:3px;flex-shrink:0;}
+.mp-item-name{flex:1;font-size:12px;font-weight:600;}
+.mp-item-sub{font-size:10px;color:var(--muted);font-family:'IBM Plex Mono',monospace;}
+.mp-del{background:none;border:none;cursor:pointer;font-size:13px;color:var(--muted);padding:2px 4px;border-radius:4px;transition:all .15s;}
+.mp-del:hover{background:#fde8e8;color:#c0392b;}
+.mp-handle{color:var(--muted);font-size:12px;cursor:grab;padding:0 2px;}
+
+/* EMPTY */
+.empty-state{text-align:center;padding:60px 0;color:var(--muted);}
+.empty-state .big{font-size:40px;margin-bottom:10px;}
+.empty-state p{font-size:13px;line-height:1.6;}
+
+@media print{
+  header .hdr-btns,.tabs-bar,.legend-bar{display:none!important;}
+  header{position:static;box-shadow:none;}
+  .gantt-wrapper{padding:10px 20px;}
+  @page{size:A3 landscape;margin:15mm;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-area">
+    <img src="https://pelicano.be/wp-content/uploads/2025/04/PELICANO-LOGO-NL-RGB-RED.svg" alt="Pelicano"
+      onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+    <span style="display:none;font-family:Syne,sans-serif;font-weight:800;font-size:20px;color:#E4002B">pelicano</span>
+    <div class="logo-divider"></div>
+    <div class="logo-sub">Retroplanning 2026<br>Agency campaign planning</div>
+  </div>
+  <div class="hdr-btns">
+    <button class="btn btn-ghost" onclick="openTaskModal()">＋ Add Task</button>
+    <button class="btn btn-ghost" onclick="openManage()">⚙ Manage</button>
+    <button class="btn btn-ghost" onclick="window.print()">⬇ PDF</button>
+  </div>
+</header>
+
+<div class="tabs-bar" id="tabsBar"></div>
+<div class="legend-bar" id="legendBar"></div>
+<div class="stats-row" id="statsRow"></div>
+
+<div class="gantt-wrapper">
+  <div class="gantt-container" id="ganttContainer"></div>
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+
+<!-- ADD TASK MODAL -->
+<div class="modal-overlay" id="taskModal">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-title">＋ Add Task</div>
+    <div class="modal-sub" id="taskModalSub"></div>
+    <div class="fg"><label class="fl">Campaign</label><select class="fs" id="fCamp" onchange="refreshTaskModalSub()"></select></div>
+    <div class="fg"><label class="fl">Description</label><input class="fi" id="fDesc" type="text" placeholder="e.g. Copywriting — V3"></div>
+    <div class="fg"><label class="fl">Type</label><select class="fs" id="fType"></select></div>
+    <div class="frow">
+      <div class="fg"><label class="fl">Start date</label><input class="fi" id="fStart" type="date"></div>
+      <div class="fg"><label class="fl">End date</label><input class="fi" id="fEnd" type="date"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-cancel" onclick="closeModal('taskModal')">Cancel</button>
+      <button class="btn btn-confirm" onclick="confirmTask()">Add Task</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD CAMPAIGN MODAL -->
+<div class="modal-overlay" id="campModal">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-title">＋ Add Campaign</div>
+    <div class="modal-sub">Create a new campaign tab with its own retroplanning.</div>
+    <div class="fg"><label class="fl">Campaign name</label><input class="fi" id="cName" type="text" placeholder="e.g. 6 · New Year Campaign"></div>
+    <div class="fg"><label class="fl">Colour</label>
+      <div class="color-row" id="colorRow"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-cancel" onclick="closeModal('campModal')">Cancel</button>
+      <button class="btn btn-confirm" onclick="confirmCampaign()">Add Campaign</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD TYPE MODAL -->
+<div class="modal-overlay" id="typeModal">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-title">＋ Add Type</div>
+    <div class="modal-sub">Add a new task type that will appear in the legend and dropdowns.</div>
+    <div class="fg"><label class="fl">Type name</label><input class="fi" id="tName" type="text" placeholder="e.g. Social Media"></div>
+    <div class="fg"><label class="fl">Colour</label>
+      <div class="color-row" id="typeColorRow"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-cancel" onclick="closeModal('typeModal')">Cancel</button>
+      <button class="btn btn-confirm" onclick="confirmType()">Add Type</button>
+    </div>
+  </div>
+</div>
+
+<!-- MANAGE PANEL -->
+<div class="manage-overlay" id="manageOverlay">
+  <div class="manage-panel" onclick="event.stopPropagation()">
+    <div class="mp-header">
+      <div class="mp-title">⚙ Manage</div>
+      <button class="mp-close" onclick="closeManage()">×</button>
+    </div>
+
+    <div class="mp-section">
+      <div class="mp-section-title">
+        <span>Campaigns</span>
+        <button class="btn btn-ghost" style="padding:4px 10px;font-size:11px" onclick="closeManage();openCampModal()">＋ Add</button>
+      </div>
+      <div id="mpCampaigns"></div>
+    </div>
+
+    <div class="mp-section">
+      <div class="mp-section-title">
+        <span>Task Types <span style="font-weight:400;opacity:.6">(drag to reorder)</span></span>
+        <button class="btn btn-ghost" style="padding:4px 10px;font-size:11px" onclick="closeManage();openTypeModal()">＋ Add</button>
+      </div>
+      <div id="mpTypes"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════
+let CAMPAIGNS = [
+  {id:'fiscal',label:'1 · Fiscal Attest',color:'#3b6fe0',tasks:[
+    {id:'f1',type:'Copywriting',desc:'Copywriting — V1',start:'2026-02-06',end:'2026-02-17'},
+    {id:'f2',type:'Feedback',desc:'Feedbackmeeting Pelicano',start:'2026-02-18',end:'2026-02-19'},
+    {id:'f3',type:'Copywriting',desc:'Copywriting — V2',start:'2026-02-18',end:'2026-02-19'},
+    {id:'f4',type:'Feedback',desc:'Feedback Pelicano',start:'2026-02-19',end:'2026-02-20'},
+    {id:'f5',type:'Graphic Design',desc:'Briefing Graphic — V1',start:'2026-02-20',end:'2026-03-02'},
+    {id:'f6',type:'Feedback',desc:'Feedback Pelicano',start:'2026-03-02',end:'2026-03-03'},
+    {id:'f7',type:'Graphic Design',desc:'Graphic Design — V2',start:'2026-03-03',end:'2026-03-09'},
+    {id:'f8',type:'Feedback',desc:'Feedback Pelicano',start:'2026-03-09',end:'2026-03-10'},
+    {id:'f9',type:'Graphic Design',desc:'Graphic Design — Final',start:'2026-03-10',end:'2026-03-13'},
+    {id:'f10',type:'Print',desc:'Final version to printer',start:'2026-03-13',end:'2026-03-13'},
+    {id:'f11',type:'Print',desc:'BAT',start:'2026-03-18',end:'2026-03-18'},
+    {id:'f12',type:'Feedback',desc:'Feedback client',start:'2026-03-20',end:'2026-03-20'},
+    {id:'f13',type:'Drop Date',desc:'FINAL — Drop Date',start:'2026-03-27',end:'2026-03-27'},
+  ]},
+  {id:'summer',label:'2 · Summercamp',color:'#c94f28',tasks:[
+    {id:'s1',type:'Copywriting',desc:'Copywriting — V1',start:'2026-04-06',end:'2026-04-17'},
+    {id:'s2',type:'Feedback',desc:'Feedback Pelicano',start:'2026-04-20',end:'2026-04-21'},
+    {id:'s3',type:'Copywriting',desc:'Copywriting — V2',start:'2026-04-22',end:'2026-04-27'},
+    {id:'s4',type:'Graphic Design',desc:'Digital Media Design',start:'2026-04-28',end:'2026-05-11'},
+    {id:'s5',type:'Feedback',desc:'Feedback Pelicano',start:'2026-05-12',end:'2026-05-13'},
+    {id:'s6',type:'Graphic Design',desc:'Design — Final',start:'2026-05-14',end:'2026-05-20'},
+    {id:'s7',type:'Copywriting',desc:'Emailing copy',start:'2026-05-14',end:'2026-05-20'},
+    {id:'s8',type:'Feedback',desc:'Feedback client',start:'2026-05-21',end:'2026-05-22'},
+    {id:'s9',type:'Drop Date',desc:'FINAL — Campaign live',start:'2026-06-01',end:'2026-06-01'},
+  ]},
+  {id:'brooddoos',label:'3 · Volle Brooddoos',color:'#1a9070',tasks:[
+    {id:'b1',type:'Copywriting',desc:'Copywriting — V1',start:'2026-06-08',end:'2026-06-19'},
+    {id:'b2',type:'Feedback',desc:'Feedback Pelicano',start:'2026-06-22',end:'2026-06-23'},
+    {id:'b3',type:'Copywriting',desc:'Copywriting — V2',start:'2026-06-24',end:'2026-06-30'},
+    {id:'b4',type:'Graphic Design',desc:'Digital Media Plan Design',start:'2026-07-01',end:'2026-07-17'},
+    {id:'b5',type:'Graphic Design',desc:'Landingpage (re-use)',start:'2026-07-01',end:'2026-07-10'},
+    {id:'b6',type:'Feedback',desc:'Feedback Pelicano',start:'2026-07-20',end:'2026-07-21'},
+    {id:'b7',type:'Graphic Design',desc:'Design — Final',start:'2026-07-22',end:'2026-07-31'},
+    {id:'b8',type:'Print',desc:'Housemailing to printer',start:'2026-08-17',end:'2026-08-17'},
+    {id:'b9',type:'Print',desc:'BAT',start:'2026-08-24',end:'2026-08-24'},
+    {id:'b10',type:'Drop Date',desc:'FINAL — Housemailing',start:'2026-09-08',end:'2026-09-08'},
+  ]},
+  {id:'poverty',label:'4 · Week Against Poverty',color:'#b8860b',tasks:[
+    {id:'p1',type:'Copywriting',desc:'Lead Magnet copy — V1',start:'2026-07-06',end:'2026-07-17'},
+    {id:'p2',type:'Feedback',desc:'Feedback Pelicano',start:'2026-07-20',end:'2026-07-21'},
+    {id:'p3',type:'Copywriting',desc:'Copy — V2',start:'2026-07-22',end:'2026-07-28'},
+    {id:'p4',type:'Graphic Design',desc:'Landingpage design',start:'2026-07-29',end:'2026-08-14'},
+    {id:'p5',type:'Graphic Design',desc:'Digital Media Plan',start:'2026-07-29',end:'2026-08-14'},
+    {id:'p6',type:'Feedback',desc:'Feedback client',start:'2026-08-17',end:'2026-08-18'},
+    {id:'p7',type:'Graphic Design',desc:'Design — Final',start:'2026-08-19',end:'2026-08-28'},
+    {id:'p8',type:'Copywriting',desc:'Emailing copy',start:'2026-08-19',end:'2026-08-28'},
+    {id:'p9',type:'Drop Date',desc:'FINAL — Campaign live',start:'2026-10-05',end:'2026-10-05'},
+  ]},
+  {id:'eoy',label:'5 · End of Year 360°',color:'#7c4dcc',tasks:[
+    {id:'e1',type:'Copywriting',desc:'Copywriting — V1',start:'2026-09-07',end:'2026-09-18'},
+    {id:'e2',type:'Feedback',desc:'Feedback Pelicano',start:'2026-09-21',end:'2026-09-22'},
+    {id:'e3',type:'Copywriting',desc:'Copywriting — V2',start:'2026-09-23',end:'2026-09-30'},
+    {id:'e4',type:'Graphic Design',desc:'Landingpage (update 2025)',start:'2026-10-01',end:'2026-10-16'},
+    {id:'e5',type:'Graphic Design',desc:'Digital Media Design',start:'2026-10-01',end:'2026-10-16'},
+    {id:'e6',type:'Feedback',desc:'Feedback Pelicano',start:'2026-10-19',end:'2026-10-20'},
+    {id:'e7',type:'Graphic Design',desc:'Design — Final',start:'2026-10-21',end:'2026-10-30'},
+    {id:'e8',type:'Copywriting',desc:'Emailing copy — Final',start:'2026-10-21',end:'2026-10-30'},
+    {id:'e9',type:'Drop Date',desc:'FINAL — Campaign live',start:'2026-11-16',end:'2026-11-16'},
+  ]},
+];
+
+let TYPES = [
+  {name:'Copywriting',  color:'#3b6fe0'},
+  {name:'Graphic Design',color:'#c94f28'},
+  {name:'Print',        color:'#1a9070'},
+  {name:'Feedback',     color:'#7c4dcc'},
+  {name:'Drop Date',    color:'#b8860b'},
+];
+
+const PALETTE = ['#3b6fe0','#c94f28','#1a9070','#b8860b','#7c4dcc','#e4002b','#0e8a6e','#d4890a','#5b5ea6','#2d6a4f','#e76f51','#264653'];
+
+let activeTab = 'overview';
+const doneState = {};
+const dragOffsets = {};
+let uid = 2000;
+let selectedColor = PALETTE[0];
+let selectedTypeColor = PALETTE[2];
+
+const TODAY = new Date('2026-02-19T00:00:00');
+const D = s => new Date(s+'T00:00:00');
+const fmt = d => d.toLocaleDateString('en-GB',{day:'2-digit',month:'short'});
+const daysBetween = (a,b) => Math.round((b-a)/86400000);
+const addDays = (d,n) => { const r=new Date(d); r.setDate(r.getDate()+n); return r; };
+const toISO = d => d.toISOString().split('T')[0];
+const sameDay = (a,b) => a.toDateString()===b.toDateString();
+const typeColor = name => (TYPES.find(t=>t.name===name)||{color:'#888'}).color;
+const taskStart = t => addDays(D(t.start), dragOffsets[t.id]||0);
+const taskEnd   = t => addDays(D(t.end),   dragOffsets[t.id]||0);
+const isDone = id => !!doneState[id];
+const campPct = c => c.tasks.length ? Math.round(c.tasks.filter(t=>doneState[t.id]).length/c.tasks.length*100) : 0;
+
+// ══════════════════════════════════════════════════
+// TABS
+// ══════════════════════════════════════════════════
+function buildTabs() {
+  const bar = document.getElementById('tabsBar');
+  bar.innerHTML = '';
+  const ov = document.createElement('button');
+  ov.className = `tab ov${activeTab==='overview'?' active':''}`;
+  ov.innerHTML = `🗓 All Campaigns`;
+  ov.onclick = ()=>{activeTab='overview';buildTabs();render();};
+  bar.appendChild(ov);
+  CAMPAIGNS.forEach(c=>{
+    const btn = document.createElement('button');
+    btn.className = `tab${activeTab===c.id?' active':''}`;
+    btn.innerHTML = `<span class="tab-dot" style="background:${c.color}"></span>${c.label}<span class="tab-pct">${campPct(c)}%</span>${activeTab===c.id?`<span class="tab-del" onclick="event.stopPropagation();deleteCampaign('${c.id}')">✕</span>`:''}`;
+    btn.onclick = ()=>{activeTab=c.id;buildTabs();render();};
+    bar.appendChild(btn);
+  });
+}
+
+// ══════════════════════════════════════════════════
+// LEGEND BAR (draggable types)
+// ══════════════════════════════════════════════════
+function buildLegend() {
+  const bar = document.getElementById('legendBar');
+  bar.innerHTML = '';
+  TYPES.forEach((t,i)=>{
+    const chip = document.createElement('div');
+    chip.className = 'type-chip';
+    chip.draggable = true;
+    chip.dataset.idx = i;
+    chip.innerHTML = `<span class="mp-handle">⠿</span><div class="type-pill" style="background:${t.color}"></div>${t.name}<button class="type-del-btn" onclick="deleteType('${t.name}')" title="Delete type">✕</button>`;
+    chip.addEventListener('dragstart', e=>{ e.dataTransfer.setData('text/plain',i); chip.classList.add('dragging-type'); });
+    chip.addEventListener('dragend', ()=>chip.classList.remove('dragging-type'));
+    chip.addEventListener('dragover', e=>{ e.preventDefault(); chip.classList.add('drag-over-type'); });
+    chip.addEventListener('dragleave', ()=>chip.classList.remove('drag-over-type'));
+    chip.addEventListener('drop', e=>{ e.preventDefault(); chip.classList.remove('drag-over-type'); const from=parseInt(e.dataTransfer.getData('text/plain')); const to=i; if(from!==to){const t2=TYPES.splice(from,1)[0];TYPES.splice(to,0,t2);buildLegend();render();} });
+    bar.appendChild(chip);
+  });
+  const acts = document.createElement('div');
+  acts.className = 'legend-actions';
+  acts.innerHTML = `<button class="btn btn-ghost" style="padding:5px 11px;font-size:11px" onclick="openTypeModal()">＋ Type</button>`;
+  bar.appendChild(acts);
+}
+
+// ══════════════════════════════════════════════════
+// STATS
+// ══════════════════════════════════════════════════
+function buildStats() {
+  const row = document.getElementById('statsRow');
+  if (activeTab==='overview') {
+    const total=CAMPAIGNS.reduce((s,c)=>s+c.tasks.length,0);
+    const done=CAMPAIGNS.reduce((s,c)=>s+c.tasks.filter(t=>doneState[t.id]).length,0);
+    row.innerHTML=`<div class="stat-box"><div class="stat-val">${CAMPAIGNS.length}</div><div class="stat-lbl">Campaigns</div></div><div class="stat-box"><div class="stat-val">${total}</div><div class="stat-lbl">Total Tasks</div></div><div class="stat-box"><div class="stat-val" style="color:#1a9070">${done}</div><div class="stat-lbl">Completed</div></div><div class="stat-box"><div class="stat-val">${total-done}</div><div class="stat-lbl">Remaining</div></div>`;
+  } else {
+    const camp=CAMPAIGNS.find(c=>c.id===activeTab);
+    if(!camp||!camp.tasks.length){row.innerHTML='';return;}
+    const done=camp.tasks.filter(t=>doneState[t.id]).length;
+    const drop=camp.tasks.find(t=>t.type==='Drop Date');
+    const span=daysBetween(taskStart(camp.tasks[0]),taskEnd(camp.tasks[camp.tasks.length-1]));
+    row.innerHTML=`<div class="stat-box"><div class="stat-val">${camp.tasks.length}</div><div class="stat-lbl">Tasks</div></div><div class="stat-box"><div class="stat-val" style="color:#1a9070">${done}/${camp.tasks.length}</div><div class="stat-lbl">Done</div></div><div class="stat-box"><div class="stat-val">${span}d</div><div class="stat-lbl">Total Span</div></div><div class="stat-box" style="color:#b8860b"><div class="stat-val" style="font-size:16px">${drop?fmt(taskStart(drop)):'—'}</div><div class="stat-lbl">Drop Date</div></div>`;
+  }
+}
+
+// ══════════════════════════════════════════════════
+// RENDER
+// ══════════════════════════════════════════════════
+function render() { buildStats(); activeTab==='overview' ? renderOverview() : renderGantt(CAMPAIGNS.find(c=>c.id===activeTab)); }
+
+function renderOverview() {
+  const cont=document.getElementById('ganttContainer');
+  const allD=CAMPAIGNS.flatMap(c=>c.tasks.flatMap(t=>[taskStart(t),taskEnd(t)]));
+  if(!allD.length){cont.innerHTML='<div class="empty-state"><div class="big">📋</div><p>No campaigns yet.</p></div>';return;}
+  const minD=new Date(Math.min(...allD));minD.setDate(minD.getDate()-3);
+  const maxD=new Date(Math.max(...allD));maxD.setDate(maxD.getDate()+5);
+  const total=daysBetween(minD,maxD)+1;
+  const LW=190;
+  const axisPts=[];for(let i=0;i<=total;i+=14){const d=new Date(minD);d.setDate(d.getDate()+i);axisPts.push(d);}
+  const todayPct=Math.max(0,Math.min(100,daysBetween(minD,TODAY)/total*100));
+  let html=`<div style="position:relative"><div class="date-axis" style="margin-left:${LW}px">`;
+  axisPts.forEach((d,i)=>{const flex=i<axisPts.length-1?14:(total%14||14);html+=`<div class="date-col" style="flex:${flex}">${fmt(d)}</div>`;});
+  html+=`</div>`;
+  CAMPAIGNS.forEach(c=>{
+    if(!c.tasks.length)return;
+    const s=new Date(Math.min(...c.tasks.map(t=>taskStart(t))));
+    const e=new Date(Math.max(...c.tasks.map(t=>taskEnd(t))));
+    const lPct=(daysBetween(minD,s)/total)*100;
+    const wPct=Math.max(.5,(daysBetween(s,e)/total)*100);
+    const done=c.tasks.filter(t=>doneState[t.id]).length;
+    const pct=Math.round(done/c.tasks.length*100);
+    const drop=c.tasks.find(t=>t.type==='Drop Date');
+    const dropPct=drop?(daysBetween(minD,taskStart(drop))/total)*100:null;
+    const grd=axisPts.map(()=>`<div class="grid-line"></div>`).join('');
+    html+=`<div class="ov-row" onclick="activeTab='${c.id}';buildTabs();render()"><div class="ov-label" style="width:${LW}px"><div class="ov-name" style="color:${c.color}">${c.label}</div><div class="ov-sub">${done}/${c.tasks.length} done · ${pct}%</div></div><div class="ov-track"><div class="grid-lines">${grd}</div><div class="today-line" style="left:${todayPct}%"></div><div class="ov-bar" style="left:${lPct}%;width:${wPct}%;background:${c.color}"><span>${c.label.split('·')[1]?.trim()||c.label} · ${fmt(s)}–${fmt(e)}</span></div><div style="position:absolute;top:0;left:${lPct}%;width:${wPct*pct/100}%;height:100%;background:rgba(255,255,255,0.28);border-radius:4px 0 0 4px;pointer-events:none"></div>${dropPct!==null?`<div class="ov-diamond" style="left:${dropPct}%"></div>`:''}</div></div>`;
+  });
+  html+=`</div>`;
+  cont.innerHTML=html;
+}
+
+function renderGantt(camp) {
+  const cont=document.getElementById('ganttContainer');
+  if(!camp||!camp.tasks.length){
+    cont.innerHTML=`<div class="empty-state"><div class="big">📋</div><p>No tasks yet for <strong>${camp?.label||'this campaign'}</strong>.<br>Click <strong>＋ Add Task</strong> to get started.</p></div>`;
+    return;
+  }
+  const tasks=camp.tasks;
+  const allD=tasks.flatMap(t=>[taskStart(t),taskEnd(t)]);
+  const minD=new Date(Math.min(...allD));minD.setDate(minD.getDate()-2);
+  const maxD=new Date(Math.max(...allD));maxD.setDate(maxD.getDate()+4);
+  const total=daysBetween(minD,maxD)+1;
+  const LW=240;
+  const axisPts=[];for(let i=0;i<=total;i+=7){const d=new Date(minD);d.setDate(d.getDate()+i);axisPts.push(d);}
+  const todayPct=Math.max(0,Math.min(100,daysBetween(minD,TODAY)/total*100));
+  const grd=axisPts.map(()=>`<div class="grid-line"></div>`).join('');
+
+  // Group by type order
+  const groups={};TYPES.forEach(t=>{groups[t.name]=[];});
+  tasks.forEach(t=>{ if(!groups[t.type])groups[t.type]=[]; groups[t.type].push(t); });
+
+  let html=`<div style="position:relative" id="gInner"><div class="date-axis" style="margin-left:${LW}px">`;
+  axisPts.forEach((d,i)=>{
+    const flex=i<axisPts.length-1?7:(total%7||7);
+    html+=`<div class="date-col${sameDay(d,TODAY)?' today-col':''}" style="flex:${flex}">${fmt(d)}</div>`;
+  });
+  html+=`</div>`;
+
+  // Render type groups in TYPES order, then any extra types not in TYPES
+  const rendered=new Set();
+  [...TYPES.map(t=>t.name), ...Object.keys(groups)].forEach(type=>{
+    if(rendered.has(type))return; rendered.add(type);
+    const tt=groups[type]||[];
+    if(!tt.length)return;
+    const hex=typeColor(type);
+    if(type!=='Drop Date'){
+      html+=`<div class="section-header"><div style="width:${LW}px;flex-shrink:0"></div><div class="section-lbl" style="color:${hex}">${type}</div><div class="section-line"></div></div>`;
+    } else { html+=`<div style="height:8px"></div>`; }
+
+    tt.forEach(task=>{
+      const s=taskStart(task),e=taskEnd(task);
+      const isMile=sameDay(s,e);
+      const lPct=(daysBetween(minD,s)/total)*100;
+      const wPct=Math.max(.6,(daysBetween(s,e)/total)*100);
+      const done=isDone(task.id);
+      const dur=isMile?'1 day':`${daysBetween(s,e)+1} days`;
+      const safe=JSON.stringify({id:task.id,type:task.type,desc:task.desc,startISO:toISO(s),endISO:toISO(e),dur}).replace(/'/g,"&#39;");
+      html+=`<div class="gantt-row${done?' is-done':''}" id="row-${task.id}">
+        <div class="row-left" style="width:${LW}px">
+          ${type!=='Drop Date'?`<div class="done-check${done?' checked':''}" onclick="toggleDone('${task.id}')">${done?'✓':''}</div>`:'<div style="width:15px;flex-shrink:0"></div>'}
+          <div class="row-text-wrap" style="flex:1;min-width:0">
+            <div class="row-type-lbl" style="color:${hex}">${type}</div>
+            <div class="row-desc">${task.desc}</div>
+          </div>
+          <button class="row-del" onclick="deleteTask('${camp.id}','${task.id}')" title="Delete task">✕</button>
+        </div>
+        <div class="row-track">
+          <div class="grid-lines">${grd}</div>
+          <div class="today-line" style="left:${todayPct}%"></div>
+          ${isMile
+            ?`<div class="g-diamond" id="bar-${task.id}" style="left:calc(${lPct}% - 6px)" data-t='${safe}' onmouseenter="showTip(event,this)" onmouseleave="hideTip()"></div>`
+            :`<div class="g-bar" id="bar-${task.id}" style="left:${lPct}%;width:${wPct}%;background:${hex}${type==='Feedback'?'bb':'ee'}" data-t='${safe}' data-tid="${task.id}" data-total="${total}" onmouseenter="showTip(event,this)" onmouseleave="hideTip()" onmousedown="startDrag(event,this)">${wPct>5?`<span>${task.desc}</span>`:''}</div>`
+          }
+        </div>
+      </div>`;
+    });
+  });
+  html+=`</div>`;
+  cont.innerHTML=html;
+}
+
+// ══════════════════════════════════════════════════
+// DRAG BARS
+// ══════════════════════════════════════════════════
+let drag=null;
+function startDrag(e,el){
+  e.preventDefault();hideTip();
+  const tid=el.dataset.tid,total=parseInt(el.dataset.total),trackW=el.parentElement.getBoundingClientRect().width,origLeft=parseFloat(el.style.left);
+  drag={el,tid,total,trackW,startX:e.clientX,origLeft,origOffset:dragOffsets[tid]||0};
+  el.classList.add('dragging');
+  document.addEventListener('mousemove',onDrag);document.addEventListener('mouseup',endDrag);
+}
+function onDrag(e){
+  if(!drag)return;
+  const {el,tid,total,trackW,startX,origLeft,origOffset}=drag;
+  const daysShift=Math.round(((e.clientX-startX)/trackW)*total);
+  const newLeft=origLeft+(daysShift/total)*100;
+  if(newLeft>=0&&newLeft<=96){el.style.left=newLeft+'%';dragOffsets[tid]=origOffset+daysShift;}
+}
+function endDrag(){
+  if(!drag)return;
+  drag.el.classList.remove('dragging');
+  document.removeEventListener('mousemove',onDrag);document.removeEventListener('mouseup',endDrag);
+  drag=null;buildStats();buildTabs();
+}
+
+// ══════════════════════════════════════════════════
+// DONE TOGGLE
+// ══════════════════════════════════════════════════
+function toggleDone(id){doneState[id]=!doneState[id];buildTabs();render();}
+
+// ══════════════════════════════════════════════════
+// DELETE
+// ══════════════════════════════════════════════════
+function deleteTask(campId,taskId){
+  if(!confirm('Delete this task?'))return;
+  const camp=CAMPAIGNS.find(c=>c.id===campId);
+  camp.tasks=camp.tasks.filter(t=>t.id!==taskId);
+  buildTabs();render();
+}
+
+function deleteCampaign(campId){
+  if(!confirm('Delete this entire campaign and all its tasks?'))return;
+  CAMPAIGNS=CAMPAIGNS.filter(c=>c.id!==campId);
+  if(activeTab===campId) activeTab='overview';
+  buildTabs();render();buildManage();
+}
+
+function deleteType(name){
+  if(TYPES.length<=1){alert('You need at least one type.');return;}
+  if(!confirm(`Delete type "${name}"? Tasks with this type will remain but show as unlabelled.`))return;
+  TYPES=TYPES.filter(t=>t.name!==name);
+  buildLegend();render();buildManage();
+}
+
+// ══════════════════════════════════════════════════
+// TOOLTIP
+// ══════════════════════════════════════════════════
+const tip=document.getElementById('tooltip');
+function showTip(e,el){
+  if(drag)return;
+  const d=JSON.parse(el.dataset.t.replace(/&#39;/g,"'"));
+  const hex=typeColor(d.type);
+  tip.innerHTML=`<div class="tt-type" style="color:${hex}">${d.type}${isDone(d.id)?' · ✓ Done':''}</div><div class="tt-title">${d.desc}</div><div class="tt-row"><span>Start</span><strong>${fmt(D(d.startISO))}</strong></div><div class="tt-row"><span>End</span><strong>${fmt(D(d.endISO))}</strong></div><div class="tt-row"><span>Duration</span><strong>${d.dur}</strong></div>${d.type!=='Drop Date'?'<div class="tt-hint">Drag to reschedule · ✓ to mark done · ✕ to delete</div>':''}`;
+  tip.classList.add('visible');moveTip(e);
+}
+function hideTip(){tip.classList.remove('visible');}
+function moveTip(e){tip.style.left=Math.min(e.clientX+14,window.innerWidth-220)+'px';tip.style.top=(e.clientY-10)+'px';}
+document.addEventListener('mousemove',e=>{if(tip.classList.contains('visible'))moveTip(e);});
+
+// ══════════════════════════════════════════════════
+// MODALS HELPERS
+// ══════════════════════════════════════════════════
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function openModal(id){document.getElementById(id).classList.add('open');}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){['taskModal','campModal','typeModal'].forEach(id=>closeModal(id));closeManage();}});
+
+function buildColorPicker(containerId, currentColor, setter) {
+  const el=document.getElementById(containerId);
+  el.innerHTML='';
+  PALETTE.forEach(c=>{
+    const sw=document.createElement('div');
+    sw.className='color-swatch'+(c===currentColor?' selected':'');
+    sw.style.background=c;
+    sw.onclick=()=>{ setter(c); buildColorPicker(containerId,c,setter); };
+    el.appendChild(sw);
+  });
+}
+
+// ══════════════════════════════════════════════════
+// TASK MODAL
+// ══════════════════════════════════════════════════
+function openTaskModal(){
+  // populate campaign select
+  const sel=document.getElementById('fCamp');
+  sel.innerHTML=CAMPAIGNS.map(c=>`<option value="${c.id}">${c.label}</option>`).join('');
+  if(activeTab!=='overview') sel.value=activeTab;
+  // populate type select
+  const tsel=document.getElementById('fType');
+  tsel.innerHTML=TYPES.map(t=>`<option value="${t.name}">${t.name}</option>`).join('');
+  refreshTaskModalSub();
+  document.getElementById('fDesc').value='';
+  document.getElementById('fStart').value='2026-02-19';
+  document.getElementById('fEnd').value='2026-02-26';
+  openModal('taskModal');
+  setTimeout(()=>document.getElementById('fDesc').focus(),100);
+}
+function refreshTaskModalSub(){
+  const c=CAMPAIGNS.find(c=>c.id===document.getElementById('fCamp').value);
+  document.getElementById('taskModalSub').innerHTML=`Adding to: <strong style="color:${c?.color}">${c?.label||''}</strong>`;
+}
+function confirmTask(){
+  const campId=document.getElementById('fCamp').value;
+  const desc=document.getElementById('fDesc').value.trim();
+  const type=document.getElementById('fType').value;
+  const start=document.getElementById('fStart').value;
+  const end=document.getElementById('fEnd').value;
+  if(!desc){document.getElementById('fDesc').focus();return;}
+  if(!start||!end||end<start){alert('Check your dates.');return;}
+  const camp=CAMPAIGNS.find(c=>c.id===campId);
+  camp.tasks.push({id:'t'+(++uid),type,desc,start,end});
+  closeModal('taskModal');
+  activeTab=campId;
+  buildTabs();render();
+}
+document.getElementById('taskModal').addEventListener('click',function(e){if(e.target===this)closeModal('taskModal');});
+
+// ══════════════════════════════════════════════════
+// CAMPAIGN MODAL
+// ══════════════════════════════════════════════════
+function openCampModal(){
+  selectedColor=PALETTE[uid%PALETTE.length];
+  buildColorPicker('colorRow',selectedColor,c=>{selectedColor=c;});
+  document.getElementById('cName').value='';
+  openModal('campModal');
+  setTimeout(()=>document.getElementById('cName').focus(),100);
+}
+function confirmCampaign(){
+  const name=document.getElementById('cName').value.trim();
+  if(!name){document.getElementById('cName').focus();return;}
+  const id='camp'+(++uid);
+  CAMPAIGNS.push({id,label:name,color:selectedColor,tasks:[]});
+  closeModal('campModal');
+  activeTab=id;
+  buildTabs();buildManage();render();
+}
+document.getElementById('campModal').addEventListener('click',function(e){if(e.target===this)closeModal('campModal');});
+
+// ══════════════════════════════════════════════════
+// TYPE MODAL
+// ══════════════════════════════════════════════════
+function openTypeModal(){
+  selectedTypeColor=PALETTE[TYPES.length%PALETTE.length];
+  buildColorPicker('typeColorRow',selectedTypeColor,c=>{selectedTypeColor=c;});
+  document.getElementById('tName').value='';
+  openModal('typeModal');
+  setTimeout(()=>document.getElementById('tName').focus(),100);
+}
+function confirmType(){
+  const name=document.getElementById('tName').value.trim();
+  if(!name){document.getElementById('tName').focus();return;}
+  if(TYPES.find(t=>t.name===name)){alert('A type with that name already exists.');return;}
+  TYPES.push({name,color:selectedTypeColor});
+  closeModal('typeModal');
+  buildLegend();buildManage();render();
+}
+document.getElementById('typeModal').addEventListener('click',function(e){if(e.target===this)closeModal('typeModal');});
+
+// ══════════════════════════════════════════════════
+// MANAGE PANEL
+// ══════════════════════════════════════════════════
+function openManage(){buildManage();document.getElementById('manageOverlay').classList.add('open');}
+function closeManage(){document.getElementById('manageOverlay').classList.remove('open');}
+document.getElementById('manageOverlay').addEventListener('click',function(e){if(e.target===this)closeManage();});
+
+function buildManage(){
+  // Campaigns list
+  const campEl=document.getElementById('mpCampaigns');
+  campEl.innerHTML='';
+  CAMPAIGNS.forEach((c,i)=>{
+    const item=document.createElement('div');
+    item.className='mp-item';
+    item.draggable=true;
+    item.innerHTML=`<span class="mp-handle">⠿</span><div class="mp-item-dot" style="background:${c.color}"></div><div class="mp-item-name">${c.label}</div><div class="mp-item-sub">${c.tasks.length}t</div><button class="mp-del" onclick="deleteCampaign('${c.id}')">✕</button>`;
+    item.addEventListener('dragstart',e=>{e.dataTransfer.setData('campIdx',i);item.classList.add('dragging-mp');});
+    item.addEventListener('dragend',()=>item.classList.remove('dragging-mp'));
+    item.addEventListener('dragover',e=>{e.preventDefault();item.classList.add('drag-over-mp');});
+    item.addEventListener('dragleave',()=>item.classList.remove('drag-over-mp'));
+    item.addEventListener('drop',e=>{
+      e.preventDefault();item.classList.remove('drag-over-mp');
+      const from=parseInt(e.dataTransfer.getData('campIdx'));const to=i;
+      if(from!==to){const c2=CAMPAIGNS.splice(from,1)[0];CAMPAIGNS.splice(to,0,c2);buildTabs();buildManage();render();}
+    });
+    campEl.appendChild(item);
+  });
+
+  // Types list
+  const typeEl=document.getElementById('mpTypes');
+  typeEl.innerHTML='';
+  TYPES.forEach((t,i)=>{
+    const item=document.createElement('div');
+    item.className='mp-item';
+    item.draggable=true;
+    item.innerHTML=`<span class="mp-handle">⠿</span><div class="mp-item-pill" style="background:${t.color}"></div><div class="mp-item-name">${t.name}</div><button class="mp-del" onclick="deleteType('${t.name}')">✕</button>`;
+    item.addEventListener('dragstart',e=>{e.dataTransfer.setData('typeIdx',i);item.classList.add('dragging-mp');});
+    item.addEventListener('dragend',()=>item.classList.remove('dragging-mp'));
+    item.addEventListener('dragover',e=>{e.preventDefault();item.classList.add('drag-over-mp');});
+    item.addEventListener('dragleave',()=>item.classList.remove('drag-over-mp'));
+    item.addEventListener('drop',e=>{
+      e.preventDefault();item.classList.remove('drag-over-mp');
+      const from=parseInt(e.dataTransfer.getData('typeIdx'));const to=i;
+      if(from!==to){const t2=TYPES.splice(from,1)[0];TYPES.splice(to,0,t2);buildLegend();buildManage();render();}
+    });
+    typeEl.appendChild(item);
+  });
+}
+
+// ══════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════
+buildTabs();
+buildLegend();
+render();
+</script>
+</body>
+</html>
